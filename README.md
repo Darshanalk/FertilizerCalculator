@@ -27,8 +27,3 @@ Conversions:
 - Hectares: rate × hectares
 - Acres: rate × acres ÷ 2.471
 - Perches: rate × perches ÷ 395.37
-
-The rice age group selector is retained from the original menu. The supplied Java program did not use that selection to change the rate, so the web version also does not apply a different calculation for each age group.
-
-## Important
-The rates are copied from the supplied program; they are not independently verified agricultural recommendations. Confirm fertilizer type and rates with an agricultural officer or current official guidance before applying fertilizer.
