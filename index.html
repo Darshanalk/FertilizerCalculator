@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#176b45">
+  <title>Fertilizer Calculator | පොහොර ගණකය</title>
+  <style>
+    :root { --green:#176b45; --green2:#238653; --ink:#203128; --muted:#66756c; --bg:#f2f7f3; --line:#dce8df; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+    header { background:linear-gradient(120deg,#105638,#238653); color:white; padding:34px 18px 42px; text-align:center; }
+    header h1 { margin:0 0 8px; font-size:clamp(1.65rem,4vw,2.4rem); }
+    header p { margin:0; opacity:.92; }
+    main { width:min(920px, calc(100% - 28px)); margin:-22px auto 40px; }
+    .panel { background:white; border:1px solid var(--line); border-radius:18px; padding:24px; box-shadow:0 12px 35px #173d2510; margin-bottom:18px; }
+    h2 { margin:0 0 18px; font-size:1.25rem; }
+    .field { margin:15px 0; }
+    label { display:block; font-weight:650; margin-bottom:7px; }
+    input,select { width:100%; padding:12px 13px; border:1px solid #cbd9cf; border-radius:10px; background:white; color:var(--ink); font:inherit; }
+    input:focus,select:focus { outline:3px solid #23865325; border-color:var(--green2); }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    button { border:0; border-radius:10px; padding:12px 18px; background:var(--green); color:white; font:inherit; font-weight:700; cursor:pointer; }
+    button:hover { background:#105638; }
+    button.secondary { background:#e8f2eb; color:var(--green); }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+    .result { display:none; margin-top:18px; padding:18px; border-radius:13px; background:#eaf6ee; border:1px solid #cce6d3; }
+    .result strong.amount { display:block; font-size:2rem; color:#105638; margin-top:4px; }
+    .message { min-height:1.3em; color:#a13d2d; font-size:.94rem; margin-top:10px; }
+    .hint,.small { color:var(--muted); font-size:.92rem; line-height:1.55; }
+    .schedule { width:100%; border-collapse:collapse; margin-top:12px; }
+    .schedule th,.schedule td { border-bottom:1px solid var(--line); padding:10px 8px; text-align:left; }
+    .schedule th { color:var(--muted); font-size:.9rem; }
+    .tips li { margin:9px 0; line-height:1.5; }
+    .si { margin-top:7px; color:var(--muted); font-size:.9rem; }
+    footer { text-align:center; color:var(--muted); padding:0 15px 28px; font-size:.85rem; }
+    @media(max-width:620px) { .grid { grid-template-columns:1fr; } .panel { padding:19px; } }
+  </style>
+</head>
+<body>
+<header>
+  <h1>🌱 Fertilizer Calculator</h1>
+  <p>Software to calculate fertilizer requirements based on land size</p>
+  <p lang="si">ඉඩමේ ප්‍රමාණය අනුව පොහොර අවශ්‍යතාව ගණනය කිරීම</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>1. Calculate fertilizer requirement | පොහොර අවශ්‍යතාව ගණනය කරන්න</h2>
+    <div class="field">
+      <label for="crop">Rice age group | වී වයස් කාණ්ඩය</label>
+      <select id="crop">
+        <option value="3">Three months (මාස තුන)</option>
+        <option value="3.5">Three and a half months (මාස තුනහමාර)</option>
+        <option value="4">Four months (මාස හතර)</option>
+      </select>
+      <div class="si">Choose the rice variety/age group relevant to your cultivation.</div>
+    </div>
+    <div class="field">
+      <label for="week">Weeks from sowing | බීජ වැපිරූ දිනයේ සිට සති ගණන</label>
+      <input id="week" type="number" min="1" max="10" step="1" placeholder="Example: 2">
+    </div>
+    <div class="field">
+      <label for="unit">Land measurement | ඉඩමේ ප්‍රමාණය මනින ඒකකය</label>
+      <select id="unit">
+        <option value="perches">Perches (පර්චස්)</option>
+        <option value="acres">Acres (අක්කර)</option>
+        <option value="hectares">Hectares (හෙක්ටයාර)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="area">Land size | ඉඩමේ ප්‍රමාණය</label>
+      <input id="area" type="number" min="0.0001" step="any" placeholder="Enter your land size">
+      <div class="hint">1 hectare = 395.37 perches = 2.471 acres.</div>
+    </div>
+    <div class="actions">
+      <button id="calculate">Calculate | ගණනය කරන්න</button>
+      <button class="secondary" id="reset" type="button">Clear | මකන්න</button>
+    </div>
+    <div id="message" class="message" role="alert"></div>
+    <div id="result" class="result" aria-live="polite">
+      <div>Estimated urea requirement | ඇස්තමේන්තුගත යූරියා අවශ්‍යතාව</div>
+      <strong class="amount" id="amount">0.00 kg</strong>
+      <div class="small" id="details"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Fertilizer schedule used by this calculator | භාවිතා කරන පොහොර කාලසටහන</h2>
+    <p class="hint">The following weekly rates are copied from the supplied Java program and are treated as kg per hectare.</p>
+    <table class="schedule">
+      <thead><tr><th>Weeks after sowing</th><th>Rate (kg/hectare)</th></tr></thead>
+      <tbody>
+        <tr><td>1–2</td><td>50</td></tr>
+        <tr><td>3–4</td><td>75</td></tr>
+        <tr><td>5–6</td><td>65</td></tr>
+        <tr><td>7–8</td><td>35</td></tr>
+        <tr><td>9–10</td><td>35</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">From week 11 onward, the program indicates that the fertilizing period is over.</p>
+  </section>
+
+  <section class="panel">
+    <h2>3. Find the number of weeks | ගත වූ සති ගණන සොයන්න</h2>
+    <div class="field">
+      <label for="sowingDate">Date of sowing | බීජ වැපිරූ දිනය</label>
+      <input id="sowingDate" type="date">
+    </div>
+    <button id="dateCalculate">Calculate weeks | සති ගණන ගණනය කරන්න</button>
+    <div id="dateMessage" class="message" role="alert"></div>
+    <div id="dateResult" class="result" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <h2>4. Fertilizer application and safety | පොහොර යෙදීමේ උපදෙස් සහ ආරක්ෂාව</h2>
+    <ul class="tips">
+      <li>Spread fertilizer evenly across the field so that plants receive a consistent amount.</li>
+      <li>Apply in the morning or evening. Avoid the hottest part of the day.</li>
+      <li>Avoid applying immediately before or during heavy rain, when fertilizer may wash away.</li>
+      <li>Wear gloves, a face mask, long-sleeved clothing, trousers and shoes. Wash hands and clothes after use.</li>
+      <li>Do not eat, drink or smoke while handling fertilizer.</li>
+    </ul>
+    <p class="hint" lang="si">පොහොර යෙදීමේදී අත්වැසුම්, මුහුණු ආවරණය සහ ආරක්ෂිත ඇඳුම් පළඳින්න. භාවිතයෙන් පසු අත් හොඳින් සෝදන්න.</p>
+    <p class="small"><strong>Important:</strong> This is a calculator based on the rates supplied in the original program, not an official agronomic recommendation. Confirm the correct fertilizer type and application rate with your local agricultural officer or current Department of Agriculture guidance.</p>
+  </section>
+</main>
+<footer>Fertilizer Calculator • Runs in your browser • No data is uploaded</footer>
+<script>
+  const rates = [
+    {min:1,max:2,rate:50},
+    {min:3,max:4,rate:75},
+    {min:5,max:6,rate:65},
+    {min:7,max:8,rate:35},
+    {min:9,max:10,rate:35}
+  ];
+
+  const $ = id => document.getElementById(id);
+  function showMessage(id, text) { $(id).textContent = text; }
+  function calculate() {
+    showMessage("message", "");
+    $("result").style.display = "none";
+    const week = Number($("week").value);
+    const area = Number($("area").value);
+    const unit = $("unit").value;
+
+    if (!Number.isInteger(week) || week < 1) {
+      showMessage("message", "Please enter a valid whole week number (1 or above). / වලංගු සති ගණනක් ඇතුළත් කරන්න.");
+      return;
+    }
+    if (week >= 11) {
+      showMessage("message", `You entered week ${week}. The fertilizing period in this program is over. / සති ${week} වන විට මෙම වැඩසටහනේ පොහොර යෙදීමේ කාලය අවසන්.`);
+      return;
+    }
+    if (!Number.isFinite(area) || area <= 0) {
+      showMessage("message", "Please enter a land size greater than zero. / ශුන්‍යයට වඩා වැඩි ඉඩම් ප්‍රමාණයක් ඇතුළත් කරන්න.");
+      return;
+    }
+    const schedule = rates.find(r => week >= r.min && week <= r.max);
+    const hectares = unit === "perches" ? area / 395.37 :
+                     unit === "acres" ? area / 2.471 : area;
+    const totalKg = schedule.rate * hectares;
+    $("amount").textContent = `${totalKg.toFixed(2)} kg`;
+    $("details").textContent = `Week ${week}: ${schedule.rate} kg/hectare × ${hectares.toFixed(4)} hectare(s).`;
+    $("result").style.display = "block";
+  }
+
+  $("calculate").addEventListener("click", calculate);
+  $("reset").addEventListener("click", () => {
+    $("week").value = "";
+    $("area").value = "";
+    $("unit").value = "perches";
+    $("message").textContent = "";
+    $("result").style.display = "none";
+  });
+
+  $("dateCalculate").addEventListener("click", () => {
+    showMessage("dateMessage", "");
+    $("dateResult").style.display = "none";
+    const value = $("sowingDate").value;
+    if (!value) {
+      showMessage("dateMessage", "Please select the sowing date. / බීජ වැපිරූ දිනය තෝරන්න.");
+      return;
+    }
+    const [y,m,d] = value.split("-").map(Number);
+    const start = Date.UTC(y,m-1,d);
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+    if (start > today) {
+      showMessage("dateMessage", "The sowing date cannot be in the future. / අනාගත දිනයක් ඇතුළත් කළ නොහැක.");
+      return;
+    }
+    const days = Math.floor((today - start) / 86400000);
+    const weeks = Math.floor(days / 7);
+    $("dateResult").textContent = `Weeks passed: ${weeks} ( ${days} days ) / ගත වූ සති ගණන: ${weeks}`;
+    $("dateResult").style.display = "block";
+  });
+</script>
+</body>
+</html>
